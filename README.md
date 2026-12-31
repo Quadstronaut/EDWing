@@ -34,7 +34,7 @@
 | Capability | How |
 |---|---|
 | Launch multiple ED clients | Sandboxie-Plus sandboxes, one per commander |
-| Multi-profile startup | MinEdLauncher — one `[Profile.AccountN]` per CMDR |
+| Multi-profile startup | MinEdLauncher — one `/frontier AccountN` profile per CMDR |
 | Window layout | Win32 API — absolute pixel positioning across monitors |
 | Skip intro cutscenes | `clicker_scripts/cutscene.ps1` |
 | Auto-enter Private Group | `clicker_scripts/continue-pg.ps1` |
@@ -136,7 +136,7 @@ Copy `example_configs/wing.conf.ps1.example` to `wing.conf.ps1` in the repo root
 **Minimum required changes:**
 
 ```powershell
-# Your sandbox names — must match Sandboxie box names AND MinEdLauncher profile names
+# Your sandbox names — must match Sandboxie box names and each client's window title (the MinEdLauncher profiles are always Account1 to Account4, by position)
 $cmdrNames = @("CMDRFirst", "CMDRSecond", "CMDRThird", "CMDRFourth")
 
 # Paths on your machine
@@ -148,7 +148,7 @@ $minEDLauncher  = 'C:\Path\To\Elite Dangerous\MinEdLauncher.exe'
 
 | Key | Default | Purpose |
 |---|---|---|
-| `launchEliteDangerous` | `$true` | Launch Elite clients |
+| `launchEliteDangerous` | `$true` | Position the Elite windows and check the MinEdLauncher path. `$false` does not stop the clients from launching |
 | `launchEDMC` | `$false` | Also launch EDMC per sandbox |
 | `launchEDEB` | `$false` | Launch EDEB for the first commander |
 | `skipIntro` | `$true` | Run `cutscene.ps1` after launch |
