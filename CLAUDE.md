@@ -14,10 +14,10 @@ There is no build step, test suite, or linter. This is a collection of PowerShel
 # Main launcher - starts 4 sandboxed Elite instances + companion apps, positions windows
 .\Get-Wing.ps1
 
-# AutoHonk - run one per sandbox (or unsandboxed for primary CMDR)
+# AutoHonk - run one per sandbox (without --sandbox for a client outside Sandboxie)
 pip install -r requirements.txt
 python autohonk\autohonk.py --sandbox CMDRBistronaut
-python autohonk\autohonk.py  # primary commander, no sandbox
+python autohonk\autohonk.py  # a client outside Sandboxie (Get-Wing.ps1 sandboxes all four)
 
 # Input broadcast (experimental, nonfunctional at time of writing)
 .\input_broadcast.ps1

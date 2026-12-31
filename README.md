@@ -34,7 +34,7 @@
 | Capability | How |
 |---|---|
 | Launch multiple ED clients | Sandboxie-Plus sandboxes, one per commander |
-| Multi-profile startup | MinEdLauncher — one `[Profile.AccountN]` per CMDR |
+| Multi-profile startup | MinEdLauncher — one `/frontier AccountN` profile per CMDR |
 | Window layout | Win32 API — absolute pixel positioning across monitors |
 | Skip intro cutscenes | `clicker_scripts/cutscene.ps1` |
 | Auto-enter Private Group | `clicker_scripts/continue-pg.ps1` |
@@ -123,7 +123,7 @@ Copy-Item example_configs\wing.conf.ps1.example wing.conf.ps1
 | `clicker_scripts/continue-pg.ps1` | Clicks through Continue → Private Group → Launch on each client |
 | `clicker_scripts/MouseUtil.ps1` | Shared mouse helper (dot-sourced by the two scripts above) |
 | `input_broadcast.ps1` / `input_broadcast.py` | Experimental — relay keypresses to all Elite windows. **Not functional as of current master.** |
-| `installer_scripts/` | One-shot download-and-install scripts for MinEdLauncher, EDMC, EDEB, EDCoPilot |
+| `installer_scripts/` | Helpers that download MinEdLauncher, EDMC, EDEB and EDCoPilot (see [Installer Scripts](#installer-scripts)) |
 | `example_configs/` | Annotated config templates for MinEdLauncher |
 
 ---
@@ -136,7 +136,7 @@ Copy `example_configs/wing.conf.ps1.example` to `wing.conf.ps1` in the repo root
 **Minimum required changes:**
 
 ```powershell
-# Your sandbox names — must match Sandboxie box names AND MinEdLauncher profile names
+# Your sandbox names — must match Sandboxie box names and each client's window title (the MinEdLauncher profiles are always Account1 to Account4, by position)
 $cmdrNames = @("CMDRFirst", "CMDRSecond", "CMDRThird", "CMDRFourth")
 
 # Paths on your machine
@@ -148,7 +148,7 @@ $minEDLauncher  = 'C:\Path\To\Elite Dangerous\MinEdLauncher.exe'
 
 | Key | Default | Purpose |
 |---|---|---|
-| `launchEliteDangerous` | `$true` | Launch Elite clients |
+| `launchEliteDangerous` | `$true` | Position the Elite windows and check the MinEdLauncher path. `$false` does not stop the clients from launching |
 | `launchEDMC` | `$false` | Also launch EDMC per sandbox |
 | `launchEDEB` | `$false` | Launch EDEB for the first commander |
 | `skipIntro` | `$true` | Run `cutscene.ps1` after launch |
@@ -158,7 +158,7 @@ $minEDLauncher  = 'C:\Path\To\Elite Dangerous\MinEdLauncher.exe'
 
 ### MinEdLauncher Configuration
 
-See `example_configs/min-ed-launcher_min-ed-launcher.ini` and `example_configs/min-ed-launcher_settings.json` for annotated templates. MinEdLauncher expects one `[Profile.AccountN]` section per commander (email/password on first run, auto-login `.cred` file thereafter).
+`Get-Wing.ps1` starts sandbox N with `/frontier AccountN`. On the first run of a profile, MinEdLauncher asks for the account's user name and password in its own window and saves them in a `.cred` file (password encrypted). Do not put passwords in a config file. MinEdLauncher reads `%LOCALAPPDATA%\min-ed-launcher\settings.json`; `example_configs/min-ed-launcher_settings.json` is a template for it. Upstream MinEdLauncher does not read the `.ini` file in `example_configs/`.
 
 > [!WARNING]
 > Use `sandboxie-start` (the Sandboxie-Plus launcher binary) instead of the legacy `start` command referenced in older MinEdLauncher documentation.
@@ -176,7 +176,7 @@ Run one instance per sandbox:
 # For sandboxed commanders
 python autohonk/autohonk.py --sandbox CMDRYourBoxName
 
-# For the primary (unsandboxed) commander
+# For a client that does not run in a sandbox (Get-Wing.ps1 sandboxes all four)
 python autohonk/autohonk.py
 ```
 
@@ -199,17 +199,17 @@ python autohonk/autohonk.py
 Alt-monitor Elite clients are positioned at absolute pixel coordinates (negative X = left of primary monitor). The defaults in `Get-Wing.ps1` assume a specific multi-monitor layout.
 
 > [!CAUTION]
-> Adjust `$eliteWindows` X/Y/Width/Height values in `wing.conf.ps1` for your setup. Clicker script coordinates (`cutscene.ps1`, `continue-pg.ps1`) are similarly pixel-absolute and **must be re-tuned** if your resolution or monitor arrangement differs.
+> `Get-Wing.ps1` builds the `$eliteWindows` positions after it loads `wing.conf.ps1`, so you cannot override them there: edit the values in `Get-Wing.ps1`. The script expects four commanders. Clicker script coordinates (`cutscene.ps1`, `continue-pg.ps1`) are also pixel-absolute and **must be re-tuned** if your resolution or monitor arrangement differs.
 
 ---
 
 <a id="installer-scripts"></a>
 ## 🔧 Installer Scripts
 
-`installer_scripts/` contains standalone PowerShell scripts to download and install each companion app. Edit the `$elitePath` / `$pathExtract` / `$DestinationPath` variables at the top of each script before running. These are one-shot helpers — they are **not** called by `Get-Wing.ps1`.
+`installer_scripts/` holds standalone PowerShell helpers for the companion apps. Edit the `$elitePath` / `$pathExtract` / `$DestinationPath` variables at the top of each script before you run it. `Get-Wing.ps1` does **not** call them.
 
 > [!WARNING]
-> `edeb.ps1` and `razzafrag_edcopilot-installer.ps1` install to hardcoded paths by default; edit before use. `razzafrag_edcopilot-installer.ps1` has a known limitation: silent MSI install does not work correctly.
+> `edeb.ps1` only downloads the EDEB installer into `$DestinationPath`; run the `.msi` yourself. `rfvgyhn_min-ed-launcher.ps1` downloads and extracts MinEdLauncher, but its last line fails, so copy the files into the game folder yourself. The silent install in `razzafrag_edcopilot-installer.ps1` does not work. Paths are hardcoded; edit them first.
 
 ---
 
